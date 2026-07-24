@@ -3,67 +3,309 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wyrms — Support</title>
+<title>Wyrms — Dragon Race &amp; Memory Board Game</title>
+<meta name="description" content="Wyrms is a turn-based memory board game: race your dragons around the volcano and be first back to your cave. iPhone &amp; iPad.">
+<link rel="icon" href="assets/dragon_red.png">
 <style>
-  :root { --bg:#140a07; --panel:#20120c; --ink:#f3e6d6; --muted:#b79a83; --ember:#e8611f; }
-  * { box-sizing: border-box; }
-  body { font-family:-apple-system,Helvetica,Arial,sans-serif; margin:0; background:var(--bg);
-         color:var(--ink); line-height:1.65; }
-  .wrap { max-width:680px; margin:0 auto; padding:56px 22px 80px; }
-  h1 { font-size:2rem; margin:0 0 .2rem; }
-  h2 { font-size:1.15rem; margin:2.4rem 0 .6rem; color:var(--ember); }
-  .tag { color:var(--muted); margin:0 0 2rem; }
-  a { color:var(--ember); }
-  .card { background:var(--panel); border-radius:16px; padding:22px 24px; margin:14px 0; }
-  .lang { text-align:center; color:var(--muted); font-size:.85rem; letter-spacing:.08em;
-          text-transform:uppercase; margin:3.5rem 0 1rem; }
-  hr { border:none; border-top:1px solid #3a2418; margin:3rem 0; }
-  footer { color:var(--muted); font-size:.85rem; margin-top:3rem; text-align:center; }
+  :root{
+    --bg:#120806; --bg2:#1c0f09; --panel:#20120c; --panel2:#291710;
+    --ink:#f3e6d6; --muted:#c0a48c; --ember:#e8611f; --ember2:#ffab5e;
+    --line:#3a2418;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
+  a{color:var(--ember2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  section{padding:70px 0;border-top:1px solid var(--line)}
+  h2{font-size:1.9rem;margin-bottom:.4rem;letter-spacing:-.01em}
+  .lead{color:var(--muted);max-width:620px;margin-bottom:2rem}
+
+  header{position:sticky;top:0;z-index:50;background:rgba(18,8,6,.82);
+    backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:1.05rem}
+  .brand img{height:26px}
+  .lang{display:flex;gap:6px}
+  .lang button{background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:5px 12px;font-size:.8rem;cursor:pointer;font-weight:700;letter-spacing:.05em}
+  .lang button.active{background:var(--ember);border-color:var(--ember);color:#1a0d07}
+
+  .hero{position:relative;text-align:center;padding:78px 0 70px;overflow:hidden;border-top:none}
+  .hero::before{content:"";position:absolute;inset:-30% -20% auto;height:120%;
+    background:radial-gradient(60% 55% at 50% 0%,rgba(232,97,31,.30),transparent 70%);pointer-events:none}
+  .hero img.logo{position:relative;width:min(560px,86%);filter:drop-shadow(0 8px 30px rgba(232,97,31,.35))}
+  .hero p.tag{position:relative;font-size:1.25rem;color:var(--ink);margin:14px auto 6px;max-width:640px}
+  .hero p.tag2{position:relative;color:var(--muted);margin-bottom:26px}
+  .cta{position:relative;display:inline-flex;align-items:center;gap:10px;background:linear-gradient(180deg,var(--ember2),var(--ember));
+    color:#1a0d07;font-weight:800;padding:14px 26px;border-radius:14px;font-size:1.05rem;
+    box-shadow:0 10px 26px rgba(232,97,31,.35)}
+  .cta.soon{background:var(--panel2);color:var(--muted);border:1px solid var(--line);box-shadow:none;cursor:default}
+  .cta small{display:block;font-weight:500;font-size:.72rem;opacity:.85}
+
+  .dragons{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .dcard{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:18px;padding:18px 14px;text-align:center}
+  .dcard img{width:100%;max-width:150px;aspect-ratio:1;object-fit:contain}
+  .dcard .name{font-weight:800;font-size:1.1rem;margin-top:6px}
+  .dcard .tl{color:var(--muted);font-size:.85rem}
+  .dcard.r .name{color:#ff6b5a}.dcard.g .name{color:#5fd08a}.dcard.b .name{color:#63c6e0}.dcard.y .name{color:#ffd166}
+
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;gap:14px}
+  .step .n{flex:0 0 38px;height:38px;border-radius:10px;background:var(--ember);color:#1a0d07;
+    font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+  .step h3{font-size:1.05rem;margin-bottom:2px}
+  .step p{color:var(--muted);font-size:.92rem}
+
+  .feat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 26px}
+  .feat li{list-style:none;padding-left:30px;position:relative}
+  .feat li::before{content:"🔥";position:absolute;left:0;top:0}
+
+  .shots{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+  .shots img{height:420px;border-radius:18px;border:1px solid var(--line);scroll-snap-align:center;background:#000}
+  .shots img.land{height:auto;width:min(760px,88%)}
+
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";float:right;color:var(--ember2);font-weight:800}
+  details[open] summary::after{content:"\2013"}
+  details p{color:var(--muted);padding:0 0 14px}
+
+  .support{text-align:center}
+  .support .mail{display:inline-block;margin-top:8px;font-size:1.15rem;font-weight:700}
+  footer{border-top:1px solid var(--line);padding:34px 0;text-align:center;color:var(--muted);font-size:.85rem}
+  footer a{color:var(--muted)}
+
+  [data-lang]{display:none}
+  @media(max-width:720px){
+    .dragons{grid-template-columns:repeat(2,1fr)}
+    .steps,.feat{grid-template-columns:1fr}
+    h2{font-size:1.6rem}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <!-- ENGLISH -->
-  <h1>🐉 Wyrms</h1>
-  <p class="tag">Support &amp; help</p>
-
-  <div class="card">
-    <p><strong>Wyrms</strong> is a turn-based board game: race your dragons around the
-    volcano, memorise the tiles, dodge the pirate, and be the first back to your cave to
-    become King of the Dragons.</p>
+<header>
+  <div class="wrap nav">
+    <div class="brand"><img src="assets/wyrms-logo.png" alt="Wyrms"></div>
+    <div class="lang">
+      <button data-set="en" class="active">EN</button>
+      <button data-set="es">ES</button>
+    </div>
   </div>
+</header>
 
-  <h2>Need help?</h2>
-  <p>Questions, bug reports or feedback? Email
-  <a href="mailto:jcaboroca@gmail.com">jcaboroca@gmail.com</a> and we'll get back to you.</p>
+<!-- ================= ENGLISH ================= -->
+<div data-lang="en">
 
-  <h2>Privacy</h2>
-  <p>Wyrms collects no data and works fully offline. Read the full
-  <a href="privacy.html">Privacy Policy</a>.</p>
+  <section class="hero">
+    <div class="wrap">
+      <img class="logo" src="assets/wyrms-logo.png" alt="Wyrms logo">
+      <p class="tag">Race your dragons around the volcano. Remember, dodge the pirate, and claim the crown.</p>
+      <p class="tag2">A turn-based memory board game for iPhone &amp; iPad — for 1 to 4 players.</p>
+      <a class="cta soon" href="#">Coming soon<small>on the App Store</small></a>
+    </div>
+  </section>
 
-  <hr>
+  <section>
+    <div class="wrap">
+      <h2>Meet the dragons</h2>
+      <p class="lead">Four legendary wyrms, each with their own myth and temper. Pick yours and race.</p>
+      <div class="dragons">
+        <div class="dcard r"><img src="assets/dragon_red.png" alt="Smok"><div class="name">Smok</div><div class="tl">Pure fury</div></div>
+        <div class="dcard g"><img src="assets/dragon_green.png" alt="Tianlong"><div class="name">Tianlong</div><div class="tl">Always calm</div></div>
+        <div class="dcard b"><img src="assets/dragon_blue.png" alt="F&aacute;fnir"><div class="name">F&aacute;fnir</div><div class="tl">Cold &amp; calculating</div></div>
+        <div class="dcard y"><img src="assets/dragon_yellow.png" alt="Druk"><div class="name">Druk</div><div class="tl">Pure energy</div></div>
+      </div>
+    </div>
+  </section>
 
-  <!-- ESPAÑOL -->
-  <p class="lang">Español</p>
-  <h1>🐉 Wyrms</h1>
-  <p class="tag">Soporte y ayuda</p>
+  <section>
+    <div class="wrap">
+      <h2>How to play</h2>
+      <p class="lead">Simple to learn, tricky to master. A full tutorial is built into the game.</p>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><h3>Your reference</h3><p>Your dragon always sits on a tile showing an animal. Memorise it — that's what you must find.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h3>Flip &amp; advance</h3><p>On your turn, flip a centre tile. If its animal matches yours, advance 1&ndash;3 spaces and keep playing. Miss, and your turn passes.</p></div></div>
+        <div class="step"><div class="n">3</div><div><h3>Beware the pirate</h3><p>Flip a skull and you scuttle back 1&ndash;2 spaces&hellip; but never past your own cave. Remember where it was!</p></div></div>
+        <div class="step"><div class="n">4</div><div><h3>Claim the crown</h3><p>Circle the volcano and return to your cave with the EXACT count to be crowned King of the Dragons.</p></div></div>
+      </div>
+    </div>
+  </section>
 
-  <div class="card">
-    <p><strong>Wyrms</strong> es un juego de mesa por turnos: haz correr a tus dragones
-    alrededor del volcán, memoriza las fichas, esquiva al pirata y sé el primero en volver
-    a tu cueva para convertirte en el Rey de los Dragones.</p>
-  </div>
+  <section>
+    <div class="wrap">
+      <h2>Features</h2>
+      <ul class="feat">
+        <li>2&ndash;4 players on one device</li>
+        <li>Play friends or the CPU</li>
+        <li>Three CPU difficulties</li>
+        <li>Built-in tutorial</li>
+        <li>Hand-crafted dragon art</li>
+        <li>Fully offline &mdash; no ads, no accounts</li>
+        <li>No data collected, ever</li>
+        <li>Universal: iPhone &amp; iPad</li>
+      </ul>
+    </div>
+  </section>
 
-  <h2>¿Necesitas ayuda?</h2>
-  <p>¿Dudas, fallos o sugerencias? Escribe a
-  <a href="mailto:jcaboroca@gmail.com">jcaboroca@gmail.com</a> y te responderemos.</p>
+  <section>
+    <div class="wrap">
+      <h2>Screenshots</h2>
+      <div class="shots">
+        <img src="assets/shot-menu.png" alt="Menu">
+        <img class="land" src="assets/shot-play.png" alt="Gameplay">
+        <img src="assets/shot-tutorial.png" alt="Tutorial">
+        <img class="land" src="assets/shot-victory.png" alt="Victory">
+      </div>
+    </div>
+  </section>
 
-  <h2>Privacidad</h2>
-  <p>Wyrms no recopila datos y funciona totalmente sin conexión. Lee la
-  <a href="privacy.html">Política de Privacidad</a> completa.</p>
+  <section>
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <details><summary>Is it free?</summary><p>Yes. Wyrms is free, with no ads and no in-app purchases.</p></details>
+      <details><summary>Do I need an internet connection?</summary><p>No. Wyrms works fully offline on a single device.</p></details>
+      <details><summary>Can I play against the computer?</summary><p>Yes — from 1 to 4 players, any mix of humans and CPU, with Easy / Normal / Hard difficulty.</p></details>
+      <details><summary>What languages are supported?</summary><p>English and Spanish. The app follows your device language.</p></details>
+      <details><summary>Does it collect my data?</summary><p>No. Wyrms collects nothing. See the <a href="privacy.html">Privacy Policy</a>.</p></details>
+    </div>
+  </section>
 
-  <footer>© 2026 White Riggs</footer>
+  <section class="support">
+    <div class="wrap">
+      <h2>Need help?</h2>
+      <p class="lead" style="margin-left:auto;margin-right:auto">Questions, bugs or ideas? We'd love to hear from you.</p>
+      <a class="mail" href="mailto:jcaboroca@gmail.com">jcaboroca@gmail.com</a>
+    </div>
+  </section>
+
 </div>
+
+<!-- ================= ESPAÑOL ================= -->
+<div data-lang="es">
+
+  <section class="hero">
+    <div class="wrap">
+      <img class="logo" src="assets/wyrms-logo.png" alt="Logo de Wyrms">
+      <p class="tag">Haz correr a tus dragones por el volc&aacute;n. Memoriza, esquiva al pirata y ll&eacute;vate la corona.</p>
+      <p class="tag2">Un juego de mesa de memoria por turnos para iPhone y iPad — de 1 a 4 jugadores.</p>
+      <a class="cta soon" href="#">Muy pronto<small>en la App Store</small></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Conoce a los dragones</h2>
+      <p class="lead">Cuatro wyrms legendarios, cada uno con su mito y su car&aacute;cter. Elige el tuyo y a correr.</p>
+      <div class="dragons">
+        <div class="dcard r"><img src="assets/dragon_red.png" alt="Smok"><div class="name">Smok</div><div class="tl">Pura furia</div></div>
+        <div class="dcard g"><img src="assets/dragon_green.png" alt="Tianlong"><div class="name">Tianlong</div><div class="tl">Siempre tranquilo</div></div>
+        <div class="dcard b"><img src="assets/dragon_blue.png" alt="F&aacute;fnir"><div class="name">F&aacute;fnir</div><div class="tl">Fr&iacute;o y calculador</div></div>
+        <div class="dcard y"><img src="assets/dragon_yellow.png" alt="Druk"><div class="name">Druk</div><div class="tl">Pura energ&iacute;a</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>C&oacute;mo se juega</h2>
+      <p class="lead">F&aacute;cil de aprender, dif&iacute;cil de dominar. El juego incluye un tutorial completo.</p>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><h3>Tu referencia</h3><p>Tu drag&oacute;n siempre est&aacute; sobre una casilla con un animal. Memor&iacute;zalo: es el que tendr&aacute;s que encontrar.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h3>Voltea y avanza</h3><p>En tu turno, gira una ficha del centro. Si su animal coincide con el tuyo, avanzas 1&ndash;3 casillas y sigues. Si fallas, pasa turno.</p></div></div>
+        <div class="step"><div class="n">3</div><div><h3>Cuidado con el pirata</h3><p>Si giras una calavera, retrocedes 1&ndash;2 casillas&hellip; pero nunca m&aacute;s all&aacute; de tu cueva. &iexcl;Recuerda d&oacute;nde estaba!</p></div></div>
+        <div class="step"><div class="n">4</div><div><h3>A por la corona</h3><p>Da la vuelta al volc&aacute;n y vuelve a tu cueva con el n&uacute;mero EXACTO de pasos para coronarte Rey de los Dragones.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Caracter&iacute;sticas</h2>
+      <ul class="feat">
+        <li>2&ndash;4 jugadores en un dispositivo</li>
+        <li>Con amigos o contra la CPU</li>
+        <li>Tres niveles de CPU</li>
+        <li>Tutorial incluido</li>
+        <li>Dragones dibujados a mano</li>
+        <li>Sin conexi&oacute;n &mdash; sin anuncios ni cuentas</li>
+        <li>No recopila ning&uacute;n dato</li>
+        <li>Universal: iPhone y iPad</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Capturas</h2>
+      <div class="shots">
+        <img src="assets/shot-menu.png" alt="Men&uacute;">
+        <img class="land" src="assets/shot-play.png" alt="Partida">
+        <img src="assets/shot-tutorial.png" alt="Tutorial">
+        <img class="land" src="assets/shot-victory.png" alt="Victoria">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Preguntas frecuentes</h2>
+      <details><summary>&iquest;Es gratis?</summary><p>S&iacute;. Wyrms es gratis, sin anuncios ni compras dentro de la app.</p></details>
+      <details><summary>&iquest;Necesito conexi&oacute;n a internet?</summary><p>No. Wyrms funciona totalmente sin conexi&oacute;n, en un solo dispositivo.</p></details>
+      <details><summary>&iquest;Puedo jugar contra la m&aacute;quina?</summary><p>S&iacute; — de 1 a 4 jugadores, mezclando humanos y CPU, con dificultad F&aacute;cil / Normal / Dif&iacute;cil.</p></details>
+      <details><summary>&iquest;Qu&eacute; idiomas admite?</summary><p>Espa&ntilde;ol e ingl&eacute;s. La app sigue el idioma de tu dispositivo.</p></details>
+      <details><summary>&iquest;Recopila mis datos?</summary><p>No. Wyrms no recopila nada. Consulta la <a href="privacy.html">Pol&iacute;tica de Privacidad</a>.</p></details>
+    </div>
+  </section>
+
+  <section class="support">
+    <div class="wrap">
+      <h2>&iquest;Necesitas ayuda?</h2>
+      <p class="lead" style="margin-left:auto;margin-right:auto">&iquest;Dudas, fallos o ideas? Nos encantar&aacute; leerte.</p>
+      <a class="mail" href="mailto:jcaboroca@gmail.com">jcaboroca@gmail.com</a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>&copy; 2026 White Riggs &middot; <a href="privacy.html">Privacy Policy / Pol&iacute;tica de Privacidad</a></p>
+  </div>
+</footer>
+
+<script>
+  // --- App Store link: paste the URL here once the app is live ---
+  var APP_STORE_URL = ""; // e.g. "https://apps.apple.com/app/idXXXXXXXXX"
+  if (APP_STORE_URL) {
+    document.querySelectorAll('.cta').forEach(function(a){
+      a.href = APP_STORE_URL; a.classList.remove('soon');
+      var es = a.closest('[data-lang="es"]');
+      a.innerHTML = (es ? 'Descargar' : 'Download') + '<small>' + (es ? 'en la App Store' : 'on the App Store') + '</small>';
+    });
+  }
+  // --- Language switch ---
+  function setLang(l){
+    document.querySelectorAll('[data-lang]').forEach(function(el){
+      el.style.display = (el.getAttribute('data-lang')===l)?'block':'none';
+    });
+    document.querySelectorAll('.lang button').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-set')===l);
+    });
+    document.documentElement.lang = l;
+    try{ localStorage.setItem('wyrms_lang', l); }catch(e){}
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click', function(){ setLang(b.getAttribute('data-set')); });
+  });
+  var saved=null; try{ saved = localStorage.getItem('wyrms_lang'); }catch(e){}
+  setLang(saved || ((navigator.language||'en').slice(0,2)==='es' ? 'es' : 'en'));
+</script>
 </body>
 </html>
