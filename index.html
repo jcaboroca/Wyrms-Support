@@ -25,9 +25,10 @@
 
   header{position:sticky;top:0;z-index:50;background:rgba(18,8,6,.82);
     backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:1.05rem}
-  .brand img{height:26px}
+  .nav{position:relative;display:flex;align-items:center;justify-content:flex-end;height:60px}
+  .navlogo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY(6px);
+    height:30px;opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+  header.scrolled .navlogo{opacity:1;transform:translate(-50%,-50%)}
   .lang{display:flex;gap:6px}
   .lang button{background:transparent;border:1px solid var(--line);color:var(--muted);
     border-radius:999px;padding:5px 12px;font-size:.8rem;cursor:pointer;font-weight:700;letter-spacing:.05em}
@@ -109,7 +110,7 @@
 
 <header>
   <div class="wrap nav">
-    <div class="brand"><img src="assets/wyrms-logo.png" alt="Wyrms"></div>
+    <img class="navlogo" src="assets/wyrms-logo.png" alt="Wyrms">
     <div class="lang">
       <button data-set="en" class="active">EN</button>
       <button data-set="es">ES</button>
@@ -377,6 +378,19 @@
   });
   var saved=null; try{ saved = localStorage.getItem('wyrms_lang'); }catch(e){}
   setLang(saved || ((navigator.language||'en').slice(0,2)==='es' ? 'es' : 'en'));
+
+  // --- Reveal the centred nav logo only after the big hero logo scrolls away ---
+  (function(){
+    var header=document.querySelector('header');
+    var logos=document.querySelectorAll('.hero img.logo');
+    if(!('IntersectionObserver' in window)||!logos.length) return;
+    var vis=new Set();
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ e.isIntersecting?vis.add(e.target):vis.delete(e.target); });
+      header.classList.toggle('scrolled', vis.size===0);
+    },{rootMargin:'-64px 0px 0px 0px'});
+    logos.forEach(function(l){ io.observe(l); });
+  })();
 </script>
 </body>
 </html>
