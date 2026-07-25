@@ -46,12 +46,29 @@
   .cta small{display:block;font-weight:500;font-size:.72rem;opacity:.85}
 
   .dragons{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-  .dcard{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
-    border-radius:18px;padding:18px 14px;text-align:center}
+  .dcard{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:18px;padding:18px 14px;text-align:center;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+  .dcard:hover{transform:translateY(-3px);border-color:var(--ember)}
+  .dcard::after{content:"\25B6";position:absolute;top:10px;right:12px;width:24px;height:24px;line-height:24px;
+    font-size:.62rem;border-radius:50%;background:rgba(232,97,31,.9);color:#1a0d07;text-align:center}
   .dcard img{width:100%;max-width:150px;aspect-ratio:1;object-fit:contain}
   .dcard .name{font-weight:800;font-size:1.1rem;margin-top:6px}
   .dcard .tl{color:var(--muted);font-size:.85rem}
   .dcard.r .name{color:#ff6b5a}.dcard.g .name{color:#5fd08a}.dcard.b .name{color:#63c6e0}.dcard.y .name{color:#ffd166}
+
+  /* Dragon modal */
+  .modal{position:fixed;inset:0;z-index:100;display:none}
+  .modal.open{display:block}
+  .modal-bg{position:absolute;inset:0;background:rgba(8,4,3,.82);backdrop-filter:blur(5px)}
+  .modal-card{position:relative;max-width:440px;margin:6vh auto;background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:22px;padding:24px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55);
+    max-height:88vh;overflow:auto}
+  .modal-x{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);border:1px solid var(--line);color:var(--ink);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:1rem;line-height:1}
+  .modal-video{width:100%;max-width:280px;border-radius:16px;background:#000}
+  .modal-name{font-size:1.55rem;margin-top:14px}
+  .modal-tl{color:var(--ember2);margin-bottom:14px;font-weight:600}
+  .modal-lore{color:var(--muted);text-align:left}
 
   .steps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;gap:14px}
@@ -274,6 +291,17 @@
 
 </div>
 
+<div class="modal" id="dModal" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="modal-x" data-close aria-label="Close">&times;</button>
+    <video id="dVideo" class="modal-video" loop muted playsinline preload="none"></video>
+    <h3 id="dName" class="modal-name"></h3>
+    <p id="dTl" class="modal-tl"></p>
+    <p id="dLore" class="modal-lore"></p>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <p>&copy; 2026 White Riggs &middot; <a href="privacy.html">Privacy Policy / Pol&iacute;tica de Privacidad</a></p>
@@ -290,6 +318,49 @@
       a.innerHTML = (es ? 'Descargar' : 'Download') + '<small>' + (es ? 'en la App Store' : 'on the App Store') + '</small>';
     });
   }
+  // --- Dragon lore modal ---
+  var LORE={
+    red:{name:"Smok",tl:{en:"Pure fury",es:"Pura furia"},
+      en:"Smok Wawelski dwelt in a cave beneath Wawel Hill in Kraków. It breathed fire and spread terror through the city, devouring cattle and villagers alike: the most feared scourge of the realm.",
+      es:"Smok Wawelski habitaba una cueva bajo la colina de Wawel, en Cracovia. Escupía fuego y sembraba el terror en la ciudad, devorando ganado y aldeanos por igual: el azote más temido del reino."},
+    green:{name:"Tianlong",tl:{en:"Always calm",es:"Siempre tranquilo"},
+      en:"The Tianlong, China's «celestial dragon», guards the palaces of the gods and draws their chariots across the firmament. Serene and lofty, it watches over the order of the heavens.",
+      es:"El Tianlong, el «dragón celestial» de China, custodia los palacios de los dioses y tira de sus carros por el firmamento. Sereno y elevado, vela por el orden del cielo."},
+    blue:{name:"Fáfnir",tl:{en:"Cold & calculating",es:"Frío y calculador"},
+      en:"Fáfnir was a dwarf who, blinded by his greed for a cursed hoard, was transformed into a dragon to guard it. Sprawled over the gold and consumed by avarice, he watches his treasure without rest.",
+      es:"Fáfnir era un enano que, cegado por su codicia por un tesoro maldito, se transformó en dragón para custodiarlo. Tendido sobre el oro y consumido por la avaricia, vela su tesoro sin descanso."},
+    yellow:{name:"Druk",tl:{en:"Pure energy",es:"Pura energía"},
+      en:"The Druk is Bhutan's Thunder Dragon, whose name gives the country its own: Druk Yul, the «Land of the Thunder Dragon». The thunder that rumbles through the Himalayan valleys is said to be its roar.",
+      es:"El Druk es el Dragón del Trueno de Bután, cuyo nombre da nombre al propio país: Druk Yul, la «Tierra del Dragón del Trueno». Se dice que el trueno que retumba en los valles del Himalaya es su rugido."}
+  };
+  var COLORMAP={r:"red",g:"green",b:"blue",y:"yellow"};
+  var modal=document.getElementById('dModal'),
+      dVideo=document.getElementById('dVideo'),
+      dName=document.getElementById('dName'),
+      dTl=document.getElementById('dTl'),
+      dLore=document.getElementById('dLore');
+  function openDragon(color,lang){
+    var d=LORE[color]; if(!d) return;
+    dVideo.src='assets/anim_'+color+'.mp4'; dVideo.load();
+    var p=dVideo.play(); if(p&&p.catch) p.catch(function(){});
+    dName.textContent=d.name; dTl.textContent=d.tl[lang]; dLore.textContent=d[lang];
+    modal.classList.add('open'); document.body.style.overflow='hidden';
+  }
+  function closeDragon(){
+    modal.classList.remove('open'); dVideo.pause();
+    dVideo.removeAttribute('src'); dVideo.load(); document.body.style.overflow='';
+  }
+  document.querySelectorAll('.dcard').forEach(function(card){
+    card.addEventListener('click',function(){
+      var color='red';
+      ['r','g','b','y'].forEach(function(k){ if(card.classList.contains(k)) color=COLORMAP[k]; });
+      var sec=card.closest('[data-lang]');
+      openDragon(color, sec?sec.getAttribute('data-lang'):'en');
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach(function(el){ el.addEventListener('click',closeDragon); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeDragon(); });
+
   // --- Language switch ---
   function setLang(l){
     document.querySelectorAll('[data-lang]').forEach(function(el){
