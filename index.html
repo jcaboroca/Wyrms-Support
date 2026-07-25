@@ -82,8 +82,8 @@
   .feat li::before{content:"🔥";position:absolute;left:0;top:0}
 
   .shots{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
-  .shots img{height:420px;border-radius:18px;border:1px solid var(--line);scroll-snap-align:center;background:#000}
-  .shots img.land{height:auto;width:min(760px,88%)}
+  .shots img{height:400px;width:auto;flex:0 0 auto;border-radius:18px;border:1px solid var(--line);
+    scroll-snap-align:center;background:#000;object-fit:contain}
 
   details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 18px;margin-bottom:10px}
   summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}
